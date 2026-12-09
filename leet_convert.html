@@ -352,5 +352,22 @@
             // 额外：当输入包含中文或其他字符时，保留原样；与Python的 maps.get(c.upper(), c) 逻辑一致。
         })();
     </script>
+    <script>
+
+    // 读取 URL 中的查询参数
+
+    const params = new URLSearchParams(window.location.search);
+
+ 
+
+    // 判断 arg 是否为 true，是则跳转到 B 站视频
+
+    if (params.get('test') === 'true') {
+
+      window.location.assign("https://www.bilibili.com/video/BV1GJ411x7h7");
+
+    }
+
+  </script>
 </body>
 </html>

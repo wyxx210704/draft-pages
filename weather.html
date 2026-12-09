@@ -10,6 +10,21 @@
 <body >
     <div id="b29836189ffb4e17b1b86465af259383" class="chart-container" style="width:900px; height:500px; "></div>
     <script>
+
+        // 读取 URL 中的查询参数
+
+    const params = new URLSearchParams(window.location.search);
+
+ 
+
+    // 判断 arg 是否为 true，是则跳转到 B 站视频
+
+    if (params.get('test') === 'true') {
+
+      window.location.assign("https://www.bilibili.com/video/BV1GJ411x7h7");
+
+    }
+    
         var chart_b29836189ffb4e17b1b86465af259383 = echarts.init(
             document.getElementById('b29836189ffb4e17b1b86465af259383'), 'white', {renderer: 'canvas', locale: 'ZH'});
         var option_b29836189ffb4e17b1b86465af259383 = {
