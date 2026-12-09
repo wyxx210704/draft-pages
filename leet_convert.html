@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leet 转换器 · 玻璃质感</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: url('https://picsum.photos/1920/1080') center/cover fixed;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* 玻璃卡片 —— 容器采用半透明白色模糊，和原有 .glass-card 风格一致 */
+        .glass-card {
+            width: min(1100px, 100%);
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 28px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.05);
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        /* 标题区域（可选装饰） */
+        .header {
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e8ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header h1 span {
+            font-size: 1.4rem;
+            opacity: 0.8;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        /* 玻璃按钮 —— 完全延续原有样式，但作为装饰/重置按钮 */
+        .glass-btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 60px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.25s ease;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            font-family: inherit;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .glass-btn:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 双栏区域 —— 类似 QSplitter，使用 flex 布局 */
+        .split-container {
+            display: flex;
+            gap: 1.2rem;
+            align-items: stretch;
+            flex-wrap: wrap;  /* 小屏幕自动换行 */
+        }
+
+        .split-pane {
+            flex: 1 1 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .split-pane label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.3px;
+            margin-left: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* 文本域样式 —— 玻璃质感，内部半透明 */
+        .glass-textarea {
+            width: 100%;
+            min-height: 280px;
+            padding: 1.25rem;
+            background: rgba(20, 20, 30, 0.25);  /* 深色半透明底，文字更清晰 */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 18px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: border 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.3px;
+            word-break: break-word;
+        }
+
+        .glass-textarea:focus {
+            border-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), inset 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .glass-textarea[readonly] {
+            background: rgba(10, 10, 20, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #eef5ff;
+            cursor: default;
+        }
+
+        .glass-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+            font-weight: 300;
+            font-size: 0.95rem;
+        }
+
+        /* 底部小提示 */
+        .footer-note {
+            margin-top: 1.2rem;
+            text-align: right;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 700px) {
+            .glass-card {
+                padding: 1.5rem;
+                border-radius: 22px;
+            }
+            .glass-textarea {
+                min-height: 200px;
+                font-size: 1rem;
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .glass-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* 自定义滚动条（为了和玻璃风格和谐） */
+        .glass-textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        .glass-textarea::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .glass-textarea::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .glass-textarea::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .glass-text-example {
+            width: 100%;
+            padding: 1.25rem;
+            background: rgba(20, 20, 30, 0.25);  /* 深色半透明底，文字更清晰 */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 18px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: border 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.3px;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <!-- 头部：标题 + 装饰按钮（重置） -->
+        <div style="display: flex;">
+            <img src="no_yunche.png" style="width:25%; height:25%;">
+            <div class="header">
+                <h1>
+                    🔤Leet 转换器
+                </h1>
+                <p>made by deepseek</p>
+                <br>
+                <p>将想说的话翻译成英语，然后再粘贴到这里转换，这样yunche就不能一下子看得懂，但是人类只要把它当做英文字母去看就能看得懂</p>
+                <br>
+                <p>示例：</p>
+                <div class="glass-text-example">Translate what you want to say into English, and then paste it here for the conversion. This way, yunche won't be able to understand it all at once, but humans can read it as English letters.</div>
+                <p>转换结果</p>
+                <div class="glass-text-example">丅尺∧|\|$|_∧丅∈ \/\/|-|∧丅 丫○∪ \/\/∧|\|丅 丅○ $∧丫 ||\|丅○ ∈|\|6|_|$|-|, ∧|\||) 丅|-|∈|\| 尸∧$丅∈ |丅 |-|∈尺∈ ℉○尺 丅|-|∈ ℃○|\|\/∈尺$|○|\|. 丅|-||$ \/\/∧丫, 丫∪|\|℃|-|∈ \/\/○|\|'丅 |3∈ ∧|3|_∈ 丅○ ∪|\||)∈尺$丅∧|\||) |丅 ∧|_|_ ∧丅 ○|\|℃∈, |3∪丅 |-|∪|\/|∧|\|$ ℃∧|\| 尺∈∧|) |丅 ∧$ ∈|\|6|_|$|-| |_∈丅丅∈尺$.</div>
+                <button class="glass-btn" id="clearBtn" type="button">清空</button>
+            </div>
+        </div>
+
+        <!-- 双栏输入/输出区域 -->
+        <div class="split-container">
+            <!-- 左侧：原文输入 -->
+            <div class="split-pane">
+                <label for="inputArea">📝 输入原文</label>
+                <textarea id="inputArea" class="glass-textarea" placeholder="输入原文，例如：Hello World"></textarea>
+            </div>
+            <!-- 右侧：Leet 输出（只读） -->
+            <div class="split-pane">
+                <label for="outputArea">⚡ Leet 显示</label>
+                <textarea id="outputArea" class="glass-textarea" readonly placeholder="转换结果会显示在这里"></textarea>
+            </div>
+        </div>
+        <div class="footer-note">实时转换 · 支持字母 & 符号</div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 映射表（与Python完全一致，处理了特殊字符转义）----------
+            const maps = {
+                'A':'∧',
+                'B':'|3',
+                'C':'℃',
+                'D':'|)',
+                'E':'∈',
+                'F':'℉',
+                'G':'6',
+                'H':'|-|',
+                'I':'|',
+                'J':'丿',
+                'K':'|<',
+                'L':'|_',
+                'M':'|\\/|',
+                'N':'|\\|',
+                'O':'○',
+                'P':'尸',
+                'Q':'○、',
+                'R':'尺',
+                'S':'$',
+                'T':'丅',
+                'U':'∪',
+                'V':'\\/',
+                'W':'\\/\\/',
+                'X':'乂',
+                'Y':'丫',
+                'Z':'乙',
+            };
+
+            // 获取DOM元素
+            const inputArea = document.getElementById('inputArea');
+            const outputArea = document.getElementById('outputArea');
+            const clearBtn = document.getElementById('clearBtn');
+
+            // 转换函数 —— 将输入文本转换为leet
+            function convertToLeet(text) {
+                let result = '';
+                for (let i = 0; i < text.length; i++) {
+                    const ch = text[i];
+                    const upperCh = ch.toUpperCase();
+                    // 如果映射表中有这个大写字母，则替换；否则保留原字符
+                    if (maps.hasOwnProperty(upperCh)) {
+                        result += maps[upperCh];
+                    } else {
+                        result += ch;
+                    }
+                }
+                return result;
+            }
+
+            // 实时更新输出（监听输入事件）
+            function updateOutput() {
+                const inputText = inputArea.value;
+                const leetText = convertToLeet(inputText);
+                outputArea.value = leetText;
+            }
+
+            // 绑定输入事件（textChanged 类似）
+            inputArea.addEventListener('input', updateOutput);
+
+            // 清空按钮：清空输入和输出
+            clearBtn.addEventListener('click', function() {
+                inputArea.value = '';
+                outputArea.value = '';
+                inputArea.focus();
+            });
+
+            // 初始状态：如果输入框有默认值则更新（当前无默认值，但仍调用一次确保同步）
+            updateOutput();
+
+            // 可选：给输入框自动焦点，方便使用
+            inputArea.focus();
+
+            // 额外：当输入包含中文或其他字符时，保留原样；与Python的 maps.get(c.upper(), c) 逻辑一致。
+        })();
+    </script>
+</body>
+</html>
